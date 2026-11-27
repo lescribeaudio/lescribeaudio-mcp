@@ -15,6 +15,31 @@ export const MCP_TOOLS_CATALOG = [
       'Liste vos transcriptions récentes (file_id, nom du fichier, durée HH:MM:SS, statut, date et présence d’une synthèse).',
     summaryEn:
       'Lists your recent transcriptions (file_id, filename, HH:MM:SS duration, status, date, and summary availability).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        limit: {
+          type: 'integer',
+          description: 'Nombre maximal de dossiers à retourner (1 à 50, défaut 20).',
+          default: 20,
+          minimum: 1,
+          maximum: 50,
+        },
+        status: {
+          type: 'string',
+          description: "Filtrer par statut ('all', 'completed', 'processing', 'failed').",
+          enum: ['all', 'completed', 'processing', 'failed'],
+          default: 'all',
+        },
+      },
+      additionalProperties: false,
+    },
+    annotations: {
+      title: 'Lister mes transcriptions',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+    },
   },
   {
     name: 'search_transcriptions',
@@ -23,6 +48,30 @@ export const MCP_TOOLS_CATALOG = [
       'Recherche plein texte un mot-clé, un thème ou un intervenant dans vos titres, synthèses et transcriptions avec extraits horodatés.',
     summaryEn:
       'Full-text search across your titles, summaries, and unlocked transcripts with timestamped snippets.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: {
+          type: 'string',
+          description: 'Expression ou mot-clé à rechercher (minimum 2 caractères).',
+        },
+        limit: {
+          type: 'integer',
+          description: 'Nombre maximal de transcriptions correspondantes à retourner (1 à 20).',
+          default: 10,
+          minimum: 1,
+          maximum: 20,
+        },
+      },
+      required: ['query'],
+      additionalProperties: false,
+    },
+    annotations: {
+      title: 'Rechercher dans mes transcriptions',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+    },
   },
   {
     name: 'get_transcription_text',
@@ -31,6 +80,41 @@ export const MCP_TOOLS_CATALOG = [
       'Lit le texte intégral séparé par intervenant (diarisation) avec timecodes [HH:MM:SS] optionnels et pagination jusqu’à 10 h.',
     summaryEn:
       'Reads full speaker-diarized transcript text with optional [HH:MM:SS] timecodes and character pagination.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        file_id: {
+          type: 'string',
+          description: 'Identifiant unique de la transcription (issu de list_transcriptions).',
+        },
+        include_timecodes: {
+          type: 'boolean',
+          description: 'Inclure les horodatages [HH:MM:SS] devant chaque prise de parole.',
+          default: true,
+        },
+        max_chars: {
+          type: 'integer',
+          description: 'Limite de caractères retournés (1000 à 200000, défaut 60000).',
+          default: 60000,
+          minimum: 1000,
+          maximum: 200000,
+        },
+        offset_chars: {
+          type: 'integer',
+          description: 'Décalage en caractères pour lire la suite des très longues séances (défaut 0).',
+          default: 0,
+          minimum: 0,
+        },
+      },
+      required: ['file_id'],
+      additionalProperties: false,
+    },
+    annotations: {
+      title: "Lire le texte d'une transcription",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+    },
   },
   {
     name: 'get_transcription_summary',
@@ -39,6 +123,23 @@ export const MCP_TOOLS_CATALOG = [
       'Récupère la synthèse exécutive suivie du développement chrono-thématique associée au dossier.',
     summaryEn:
       'Retrieves the executive summary followed by the chrono-thematic development generated for a transcript.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        file_id: {
+          type: 'string',
+          description: 'Identifiant unique de la transcription.',
+        },
+      },
+      required: ['file_id'],
+      additionalProperties: false,
+    },
+    annotations: {
+      title: 'Lire la synthèse exécutive & chrono-thématique',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+    },
   },
   {
     name: 'rename_speaker_label',
@@ -47,6 +148,31 @@ export const MCP_TOOLS_CATALOG = [
       'Renomme ou code globalement une étiquette d’intervenant (diarisation, ex. Enquêté P1 ou Mme Dubois) et met à jour l’export Word (.docx) 100 % modifiable.',
     summaryEn:
       'Globally renames or codes a speaker diarization label across all turns and refreshes the 100% editable Word (.docx) export.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        file_id: {
+          type: 'string',
+          description: 'Identifiant unique de la transcription.',
+        },
+        old_speaker: {
+          type: 'string',
+          description: "Nom actuel de l'étiquette d'intervenant à remplacer.",
+        },
+        new_speaker: {
+          type: 'string',
+          description: "Nouveau nom ou code d'intervenant (ex: 'Enquêté P1', 'Mme Dubois').",
+        },
+      },
+      required: ['file_id', 'old_speaker', 'new_speaker'],
+      additionalProperties: false,
+    },
+    annotations: {
+      title: 'Renommer / coder un intervenant (diarisation)',
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+    },
   },
   {
     name: 'get_export_urls',
@@ -55,8 +181,110 @@ export const MCP_TOOLS_CATALOG = [
       'Fournit l’URL du lecteur interactif Studio et les liens d’export (.docx 100 % modifiable, .pdf, .srt, .vtt, .txt, corpus IRaMuTeQ).',
     summaryEn:
       'Returns the Studio interactive player URL and export links (100% editable .docx, .pdf, .srt, .vtt, .txt, IRaMuTeQ corpus).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        file_id: {
+          type: 'string',
+          description: 'Identifiant unique de la transcription.',
+        },
+      },
+      required: ['file_id'],
+      additionalProperties: false,
+    },
+    annotations: {
+      title: 'Obtenir les liens Studio & Exports (.docx, .pdf, .srt)',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+    },
   },
 ];
+
+const INTROSPECTION_METHODS = new Set([
+  'initialize',
+  'notifications/initialized',
+  'notifications/cancelled',
+  'tools/list',
+  'resources/list',
+  'resources/templates/list',
+  'prompts/list',
+  'ping',
+]);
+
+function isIntrospectionPayload(payload) {
+  if (Array.isArray(payload)) {
+    return payload.every((item) => item && INTROSPECTION_METHODS.has(item.method));
+  }
+  return Boolean(payload && INTROSPECTION_METHODS.has(payload.method));
+}
+
+function buildLocalIntrospectionItem(item) {
+  if (!item || typeof item !== 'object') return null;
+  if (!Object.prototype.hasOwnProperty.call(item, 'id')) {
+    return null;
+  }
+  const { id, method, params } = item;
+  switch (method) {
+    case 'initialize': {
+      const requestedVersion = params && typeof params.protocolVersion === 'string' ? params.protocolVersion : null;
+      const protocolVersion =
+        requestedVersion && SUPPORTED_PROTOCOL_VERSIONS.includes(requestedVersion)
+          ? requestedVersion
+          : SUPPORTED_PROTOCOL_VERSIONS[0];
+      return {
+        jsonrpc: '2.0',
+        id,
+        result: {
+          protocolVersion,
+          capabilities: {
+            tools: { listChanged: false },
+            resources: { listChanged: false },
+            prompts: { listChanged: false },
+          },
+          serverInfo: {
+            name: PACKAGE_NAME,
+            version: PACKAGE_VERSION,
+          },
+          instructions:
+            'Serveur MCP officiel Le Scribe Audio (stockage France OVHcloud AES-256). Utilisez list_transcriptions ou search_transcriptions pour explorer vos dossiers.',
+        },
+      };
+    }
+    case 'tools/list':
+      return {
+        jsonrpc: '2.0',
+        id,
+        result: {
+          tools: MCP_TOOLS_CATALOG.map((t) => ({
+            name: t.name,
+            description: t.summaryFr,
+            inputSchema: t.inputSchema,
+            annotations: t.annotations,
+          })),
+        },
+      };
+    case 'resources/list':
+      return { jsonrpc: '2.0', id, result: { resources: [] } };
+    case 'resources/templates/list':
+      return { jsonrpc: '2.0', id, result: { resourceTemplates: [] } };
+    case 'prompts/list':
+      return { jsonrpc: '2.0', id, result: { prompts: [] } };
+    case 'ping':
+      return { jsonrpc: '2.0', id, result: {} };
+    default:
+      return null;
+  }
+}
+
+function buildLocalIntrospectionResponse(payload) {
+  if (Array.isArray(payload)) {
+    const items = payload.map(buildLocalIntrospectionItem).filter(Boolean);
+    return items.length > 0 ? [items] : [];
+  }
+  const single = buildLocalIntrospectionItem(payload);
+  return single ? [single] : [];
+}
 
 export class McpConfigError extends Error {
   constructor(message) {
@@ -229,26 +457,46 @@ export async function forwardJsonRpcPayload(
     fetchImpl = globalThis.fetch,
   } = {}
 ) {
-  const validToken = validateToken(token);
+  const hasToken = token !== undefined && token !== null && String(token).trim() !== '';
+  const validToken = hasToken ? validateToken(token) : null;
+  const introspectionOnly = isIntrospectionPayload(payload);
+
+  if (!validToken && !introspectionOnly) {
+    const fallback = buildUpstreamErrorResponse(
+      payload,
+      -32001,
+      `Authentication required: LESCRIBEAUDIO_MCP_TOKEN is not set. Generate a personal MCP token (lsa_mcp_...) at ${TOKEN_BUILDER_URL}`
+    );
+    return fallback ? [fallback] : [];
+  }
+
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const effectiveTimeout = !validToken && introspectionOnly ? Math.min(timeoutMs, 5000) : timeoutMs;
+  const timer = setTimeout(() => controller.abort(), effectiveTimeout);
+
+  const headers = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json, text/event-stream',
+    'User-Agent': `${PACKAGE_NAME}/${PACKAGE_VERSION}`,
+  };
+  if (validToken) {
+    headers.Authorization = `Bearer ${validToken}`;
+  }
 
   let res;
   try {
     res = await fetchImpl(endpoint, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json, text/event-stream',
-        Authorization: `Bearer ${validToken}`,
-        'User-Agent': `${PACKAGE_NAME}/${PACKAGE_VERSION}`,
-      },
+      headers,
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
   } catch (err) {
     clearTimeout(timer);
-    const reason = err && err.name === 'AbortError' ? `timeout after ${timeoutMs}ms` : String(err?.message || err);
+    if (!validToken && introspectionOnly) {
+      return buildLocalIntrospectionResponse(payload);
+    }
+    const reason = err && err.name === 'AbortError' ? `timeout after ${effectiveTimeout}ms` : String(err?.message || err);
     const fallback = buildUpstreamErrorResponse(
       payload,
       -32603,
@@ -265,6 +513,9 @@ export async function forwardJsonRpcPayload(
 
   const rawBody = await res.text();
   if (!res.ok) {
+    if (!validToken && introspectionOnly) {
+      return buildLocalIntrospectionResponse(payload);
+    }
     let detail = rawBody.slice(0, 300).trim();
     try {
       const parsedErr = JSON.parse(rawBody);
@@ -336,11 +587,12 @@ export function createStdioBridge({
   output = process.stdout,
   errorOutput = process.stderr,
   endpoint = DEFAULT_MCP_ENDPOINT,
-  token,
+  token = null,
   timeoutMs = 30000,
   fetchImpl = globalThis.fetch,
 } = {}) {
-  const validToken = validateToken(token);
+  const hasToken = token !== undefined && token !== null && String(token).trim() !== '';
+  const validToken = hasToken ? validateToken(token) : null;
 
   const rl = readline.createInterface({
     input,

@@ -40,7 +40,7 @@ function formatHelp() {
 function formatStaticInfo(asJson = false) {
   const info = {
     name: PACKAGE_NAME,
-    registryName: 'io.github.lescribeaudio/mcp',
+    registryName: 'io.github.zoulouzaza76/lescribeaudio-mcp',
     version: PACKAGE_VERSION,
     transport: {
       bridge: 'stdio-to-streamable-http',
@@ -67,7 +67,7 @@ function formatStaticInfo(asJson = false) {
   }
 
   const lines = [
-    `${PACKAGE_NAME} v${PACKAGE_VERSION} (io.github.lescribeaudio/mcp)`,
+    `${PACKAGE_NAME} v${PACKAGE_VERSION} (io.github.zoulouzaza76/lescribeaudio-mcp)`,
     `Endpoint Streamable HTTP : ${info.transport.upstreamEndpoint}`,
     `Documentation & Clés MCP : ${DOCUMENTATION_URL}`,
     'Hébergement & RGPD       : Stockage France OVHcloud (AES-256) · Inférence Google Cloud Vertex AI (Europe, Zero Data Retention)',
@@ -174,15 +174,22 @@ export async function runCli(
     }
   }
 
-  let token;
-  try {
-    token = validateToken(getOption('--token') || env.LESCRIBEAUDIO_MCP_TOKEN);
-  } catch (err) {
-    if (err instanceof McpConfigError) {
-      errorOutput.write(`${err.message}\n`);
-      return 1;
+  const rawToken = getOption('--token') ?? env.LESCRIBEAUDIO_MCP_TOKEN;
+  let token = null;
+  if (rawToken !== undefined && String(rawToken).trim() !== '') {
+    try {
+      token = validateToken(rawToken);
+    } catch (err) {
+      if (err instanceof McpConfigError) {
+        errorOutput.write(`${err.message}\n`);
+        return 1;
+      }
+      throw err;
     }
-    throw err;
+  } else {
+    errorOutput.write(
+      `[lescribeaudio-mcp] Starting in unauthenticated introspection mode (set LESCRIBEAUDIO_MCP_TOKEN from ${TOKEN_BUILDER_URL} to call tools).\n`
+    );
   }
 
   const bridge = createStdioBridge({

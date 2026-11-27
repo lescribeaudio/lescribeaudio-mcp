@@ -29,7 +29,7 @@ test('package.json and server.json conform to MCP Registry requirements', () => 
   assert.equal(pkg.dependencies, undefined, 'Must have 0 external dependencies');
 
   const serverJson = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'server.json'), 'utf8'));
-  assert.equal(serverJson.name, 'io.github.lescribeaudio/mcp');
+  assert.equal(serverJson.name, 'io.github.zoulouzaza76/lescribeaudio-mcp');
   assert.equal(serverJson.version, '1.0.0');
   assert.equal(serverJson.websiteUrl, 'https://lescribeaudio.com/integrations-mcp');
   assert.ok(Array.isArray(serverJson.remotes) && serverJson.remotes.length === 1);
@@ -96,7 +96,7 @@ test('parseJsonRpcLine serializes and validates single frames, batches, notifica
   assert.equal(request.payload.id, 42);
 });
 
-test('CLI exits cleanly with code 1 and descriptive stderr when LESCRIBEAUDIO_MCP_TOKEN is missing', async () => {
+test('CLI exits cleanly with code 1 when LESCRIBEAUDIO_MCP_TOKEN is malformed', async () => {
   const out = new PassThrough();
   const err = new PassThrough();
   let stdoutText = '';
@@ -109,15 +109,61 @@ test('CLI exits cleanly with code 1 and descriptive stderr when LESCRIBEAUDIO_MC
   });
 
   const code = await runCli([], {
-    env: {},
+    env: { LESCRIBEAUDIO_MCP_TOKEN: 'short' },
     output: out,
     errorOutput: err,
   });
 
   assert.equal(code, 1);
   assert.equal(stdoutText, '');
-  assert.match(stderrText, /LESCRIBEAUDIO_MCP_TOKEN/);
   assert.match(stderrText, /lsa_mcp_/);
+});
+
+test('CLI supports unauthenticated introspection mode (initialize, tools/list, ping) and rejects unauthenticated tools/call', async () => {
+  const inp = new PassThrough();
+  const out = new PassThrough();
+  const err = new PassThrough();
+  const frames = [];
+  out.on('data', (chunk) => {
+    for (const line of chunk.toString('utf8').split('\n')) {
+      if (line.trim()) frames.push(JSON.parse(line));
+    }
+  });
+
+  const failingFetch = async () => {
+    throw new Error('offline sandbox');
+  };
+
+  const runPromise = runCli([], {
+    env: {},
+    input: inp,
+    output: out,
+    errorOutput: err,
+    fetchImpl: failingFetch,
+  });
+
+  inp.write(`${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26' } })}\n`);
+  inp.write(`${JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' })}\n`);
+  inp.write(`${JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} })}\n`);
+  inp.write(`${JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'resources/list', params: {} })}\n`);
+  inp.write(`${JSON.stringify({ jsonrpc: '2.0', id: 4, method: 'prompts/list', params: {} })}\n`);
+  inp.write(`${JSON.stringify({ jsonrpc: '2.0', id: 5, method: 'ping' })}\n`);
+  inp.write(`${JSON.stringify({ jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'list_transcriptions', arguments: {} } })}\n`);
+  inp.end();
+
+  const code = await runPromise;
+  assert.equal(code, 0);
+  assert.equal(frames.length, 6);
+  assert.equal(frames[0].id, 1);
+  assert.equal(frames[0].result.serverInfo.name, 'lescribeaudio-mcp');
+  assert.equal(frames[1].id, 2);
+  assert.equal(frames[1].result.tools.length, 6);
+  assert.ok(frames[1].result.tools[0].inputSchema);
+  assert.deepEqual(frames[2].result, { resources: [] });
+  assert.deepEqual(frames[3].result, { prompts: [] });
+  assert.deepEqual(frames[4].result, {});
+  assert.equal(frames[5].id, 6);
+  assert.equal(frames[5].error.code, -32001);
 });
 
 test('STDIO bridge relays JSON-RPC 2.0 requests, ignores HTTP 202 notifications, and supports --check', async () => {

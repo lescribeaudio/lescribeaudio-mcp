@@ -3,7 +3,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](./LICENSE)
 [![Node.js >= 18](https://img.shields.io/badge/Node.js-%3E%3D18.0-339933.svg)](https://nodejs.org/)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-4f46e5.svg)](./package.json)
-[![Benchmark DOI](https://img.shields.io/badge/Benchmark%20DOI-10.5281%2Fzenodo.24087383-blue.svg)](https://doi.org/10.5281/zenodo.24087383)
+[![Benchmark DOI](https://img.shields.io/badge/Benchmark%20DOI-10.5281%2Fzenodo.24215193-blue.svg)](https://doi.org/10.5281/zenodo.24215193)
+[![zoulouzaza76/lescribeaudio-mcp MCP server](https://glama.ai/mcp/servers/zoulouzaza76/lescribeaudio-mcp/badges/score.svg)](https://glama.ai/mcp/servers/zoulouzaza76/lescribeaudio-mcp)
 
 **FR** · Pont open-source léger (`0` dépendance externe, Node.js `>= 18`) reliant tout client **Model Context Protocol (MCP)** en mode `STDIO` (**Claude Desktop**, **Cursor**, **Windsurf**, **Claude Code**, **Antigravity**) au serveur MCP **Streamable HTTP** officiel de [**Le Scribe Audio**](https://lescribeaudio.com/integrations-mcp) (`https://lescribeaudio.com/api/mcp`).
 
@@ -15,7 +16,7 @@
 
 Au lieu de copier-coller des dizaines de pages de procès-verbaux ou d'entretiens dans une fenêtre de discussion, votre assistant IA interroge directement et de manière cloisonnée vos dossiers vérifiés :
 
-- **Architecture de pré-transcription en 2 passes** évaluée à **72,0 révisions moyennes** sous Microsoft Word (`Révision > Comparer`) sur corpus académiques français, permettant de **diviser par 2 le temps de rédaction** (2 à 3 h de réécoute intégrale et mise en forme pour 1 h d'audio, contre 4 à 7 h en frappe manuelle complète au casque) — voir le [Benchmark officiel ouvert 2026](https://lescribeaudio.com/benchmarks-precision-transcription-ia-francais) (DOI : [`10.5281/zenodo.24087383`](https://doi.org/10.5281/zenodo.24087383)).
+- **Architecture de pré-transcription en 2 passes** évaluée à **72,0 révisions moyennes** sous Microsoft Word (`Révision > Comparer`) sur corpus académiques français, permettant de **diviser par 2 le temps de rédaction** (2 à 3 h de réécoute intégrale et mise en forme pour 1 h d'audio, contre 4 à 7 h en frappe manuelle complète au casque) — voir le [Benchmark officiel ouvert 2026](https://lescribeaudio.com/benchmarks-precision-transcription-ia-francais) (DOI : [`10.5281/zenodo.24215193`](https://doi.org/10.5281/zenodo.24215193)).
 - **Option de relecture humaine professionnelle** disponible à **60 € HT / heure** (`1,00 € HT / min`) assurée par **deux transcripteurs successifs** (double réécoute croisée).
 - **Conformité RGPD & Sécurité** : stockage des fichiers audio et transcriptions en **France chez OVHcloud (chiffrés en AES-256)** avec suppression définitive immédiate en 1 clic, et inférence via **Google Cloud Vertex AI (en région Europe)** sans conservation ni entraînement sur vos données (*Zero Data Retention*) — détails complets sur [Sécurité & RGPD](https://lescribeaudio.com/securite-rgpd).
 
@@ -100,7 +101,7 @@ LESCRIBEAUDIO_MCP_TOKEN="lsa_mcp_..." npx lescribeaudio-mcp --check
 1. **6 Authenticated Tools**: `list_transcriptions`, `search_transcriptions`, `get_transcription_text`, `get_transcription_summary` (executive summary followed by chrono-thematic development), `rename_speaker_label` (global speaker diarization label coding, e.g., `Enquêté P1`, `M. Martin`, `Mme Dubois`, automatically refreshing the 100% editable `.docx` export), and `get_export_urls`.
 2. **Strict Tenant Isolation & Bounded-TTL Tokens**: Uses HMAC-SHA256 Personal Access Tokens (`lsa_mcp_...`) expiring after **30, 90, or 180 days**, scoped strictly to the user's own workspace and shared team transcripts (admin privileges are never granted over MCP).
 3. **GDPR & European Cloud Architecture**: Audio and transcript storage in **France on OVHcloud (AES-256)** with 1-click permanent deletion; speech-to-text inference via **Google Cloud Vertex AI (Europe region)** under contractual *Zero Data Retention* ([Security & GDPR documentation](https://lescribeaudio.com/securite-rgpd)).
-4. **Reproducible Accuracy Benchmark**: Evaluated on public French academic corpora using Microsoft Word `Review > Compare` ([Open Benchmark & 60 PDF Proofs](https://lescribeaudio.com/benchmarks-precision-transcription-ia-francais), Zenodo DOI [`10.5281/zenodo.24087383`](https://doi.org/10.5281/zenodo.24087383)), cutting human drafting time in half (`2–3 h` of full ear-checked editing per audio hour vs. `4–7 h` of manual typing from scratch).
+4. **Reproducible Accuracy Benchmark**: Evaluated on public French academic corpora using Microsoft Word `Review > Compare` ([Open Benchmark & 60 PDF Proofs](https://lescribeaudio.com/benchmarks-precision-transcription-ia-francais), Zenodo DOI [`10.5281/zenodo.24215193`](https://doi.org/10.5281/zenodo.24215193)), cutting human drafting time in half (`2–3 h` of full ear-checked editing per audio hour vs. `4–7 h` of manual typing from scratch).
 
 ### Discovery Endpoints
 - Streamable HTTP Endpoint: `https://lescribeaudio.com/api/mcp`

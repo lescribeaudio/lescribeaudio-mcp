@@ -3,11 +3,13 @@ startCommand:
   type: stdio
   configSchema:
     type: object
+    required:
+      - apiKey
     properties:
       apiKey:
         type: string
-        title: "Clé API Le Scribe Audio (optionnelle pour les outils locaux)"
-        description: "Jeton d'accès personnel généré depuis https://lescribeaudio.com/integrations-mcp"
+        title: "Clé MCP Personnelle Le Scribe Audio (lsa_mcp_...)"
+        description: "Jeton d'accès personnel (TTL 30 à 180 jours) généré depuis https://lescribeaudio.com/integrations-mcp"
       apiUrl:
         type: string
         default: "https://lescribeaudio.com/api/mcp"
@@ -15,9 +17,9 @@ startCommand:
   commandFunction: |-
     (config) => ({
       command: 'node',
-      args: ['dist/index.js'],
+      args: ['bin/cli.mjs'],
       env: {
-        LESCRIBEAUDIO_API_KEY: config.apiKey || '',
+        LESCRIBEAUDIO_MCP_TOKEN: config.apiKey || '',
         LESCRIBEAUDIO_MCP_URL: config.apiUrl || 'https://lescribeaudio.com/api/mcp'
       }
     })
