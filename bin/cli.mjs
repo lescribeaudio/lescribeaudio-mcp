@@ -11,28 +11,29 @@ import {
   McpConfigError,
   validateToken,
   fetchDiscoveryInfo,
-  forwardJsonRpcPayload,
-  createStdioBridge,
-} from '../src/bridge.mjs';
+  callLeScribeAudioApi,
+  createMcpServer,
+} from '../src/server.mjs';
 
 function formatHelp() {
   return [
-    `${PACKAGE_NAME} v${PACKAGE_VERSION} — Official MCP STDIO ⇄ Streamable HTTP Bridge`,
+    `${PACKAGE_NAME} v${PACKAGE_VERSION} — Official Model Context Protocol (MCP) Server for Le Scribe Audio`,
     '',
     'Usage:',
+    '  npx -y lescribeaudio-mcp',
     '  LESCRIBEAUDIO_MCP_TOKEN=lsa_mcp_... npx -y lescribeaudio-mcp',
     '  lescribeaudio-mcp --info [--json]',
     '  lescribeaudio-mcp --check [--endpoint <url>]',
     '  lescribeaudio-mcp --help | --version',
     '',
     'Environment variables:',
-    '  LESCRIBEAUDIO_MCP_TOKEN   Personal MCP Access Token (lsa_mcp_..., TTL 30–180 days)',
+    '  LESCRIBEAUDIO_MCP_TOKEN   Optional for local offline tools; required for Le Scribe Audio workspace tools',
     `                            Generate at: ${TOKEN_BUILDER_URL}`,
-    `  LESCRIBEAUDIO_MCP_URL     Override Streamable HTTP endpoint (default: ${DEFAULT_MCP_ENDPOINT})`,
+    `  LESCRIBEAUDIO_MCP_URL     Override Le Scribe Audio API endpoint (default: ${DEFAULT_MCP_ENDPOINT})`,
     '',
-    'Documentation & RGPD:',
+    'Documentation & GDPR:',
     `  MCP Guide:  ${DOCUMENTATION_URL}`,
-    '  Security:   https://lescribeaudio.com/securite-rgpd (OVHcloud France AES-256 · Vertex AI Europe Zero Data Retention)',
+    '  Security:   https://lescribeaudio.com/securite-rgpd (OVHcloud France AES-256 · Google Cloud Vertex AI Europe Zero Data Retention)',
     '  Phone:      +33 9 61 44 46 64 (09 61 44 46 64)',
   ].join('\n');
 }
@@ -43,12 +44,13 @@ function formatStaticInfo(asJson = false) {
     registryName: 'io.github.zoulouzaza76/lescribeaudio-mcp',
     version: PACKAGE_VERSION,
     transport: {
-      bridge: 'stdio-to-streamable-http',
-      upstreamEndpoint: process.env.LESCRIBEAUDIO_MCP_URL || DEFAULT_MCP_ENDPOINT,
+      type: 'stdio',
+      apiEndpoint: process.env.LESCRIBEAUDIO_MCP_URL || DEFAULT_MCP_ENDPOINT,
       protocolVersions: SUPPORTED_PROTOCOL_VERSIONS,
     },
     authentication: {
       env: 'LESCRIBEAUDIO_MCP_TOKEN',
+      optionalForLocalTools: true,
       tokenPrefix: 'lsa_mcp_',
       ttlDaysRange: '30-180',
       generatorUrl: TOKEN_BUILDER_URL,
@@ -68,13 +70,13 @@ function formatStaticInfo(asJson = false) {
 
   const lines = [
     `${PACKAGE_NAME} v${PACKAGE_VERSION} (io.github.zoulouzaza76/lescribeaudio-mcp)`,
-    `Endpoint Streamable HTTP : ${info.transport.upstreamEndpoint}`,
-    `Documentation & Clés MCP : ${DOCUMENTATION_URL}`,
-    'Hébergement & RGPD       : Stockage France OVHcloud (AES-256) · Inférence Google Cloud Vertex AI (Europe, Zero Data Retention)',
+    `API Endpoint             : ${info.transport.apiEndpoint}`,
+    `Documentation & Tokens   : ${DOCUMENTATION_URL}`,
+    'Hosting & GDPR           : Storage in France (OVHcloud AES-256) · Inference via Google Cloud Vertex AI (Europe, Zero Data Retention)',
     '',
-    `6 outils MCP disponibles (${SUPPORTED_PROTOCOL_VERSIONS.join(', ')}) :`,
+    `${MCP_TOOLS_CATALOG.length} MCP tools available (${SUPPORTED_PROTOCOL_VERSIONS.join(', ')}) :`,
     ...MCP_TOOLS_CATALOG.map(
-      (t, idx) => `  ${idx + 1}. ${t.name} [${t.mode}] — ${t.summaryFr}`
+      (t, idx) => `  ${idx + 1}. ${t.name} [${t.mode}] — ${t.summaryEn}`
     ),
   ];
   return lines.join('\n');
@@ -124,7 +126,7 @@ export async function runCli(
       let authPingOk = null;
       const rawToken = getOption('--token') || env.LESCRIBEAUDIO_MCP_TOKEN;
       if (rawToken) {
-        const frames = await forwardJsonRpcPayload(
+        const frames = await callLeScribeAudioApi(
           { jsonrpc: '2.0', id: 'check-1', method: 'ping' },
           { endpoint, token: rawToken, fetchImpl }
         );
@@ -138,6 +140,8 @@ export async function runCli(
               ok: true,
               endpoint,
               authenticatedPing: authPingOk,
+              localToolsCount: MCP_TOOLS_CATALOG.filter((t) => !t.requiresAuth).length,
+              apiToolsCount: MCP_TOOLS_CATALOG.filter((t) => t.requiresAuth).length,
               discovery,
             },
             null,
@@ -145,20 +149,18 @@ export async function runCli(
           )}\n`
         );
       } else {
-        const remoteTools = Array.isArray(discovery.tools)
-          ? discovery.tools.map((t) => t.name)
-          : MCP_TOOLS_CATALOG.map((t) => t.name);
+        const toolNames = MCP_TOOLS_CATALOG.map((t) => t.name);
         output.write(
           [
-            `[OK] Serveur MCP joignable : ${discovery.name || PACKAGE_NAME} v${discovery.version || PACKAGE_VERSION}`,
-            `     Endpoint             : ${discovery.endpoint || endpoint}`,
-            `     Protocoles MCP       : ${(discovery.protocolVersions || SUPPORTED_PROTOCOL_VERSIONS).join(', ')}`,
-            `     Outils exposés (${remoteTools.length})   : ${remoteTools.join(', ')}`,
+            `[OK] Le Scribe Audio API reachable : ${discovery.name || PACKAGE_NAME} v${PACKAGE_VERSION}`,
+            `     API Endpoint                  : ${discovery.endpoint || endpoint}`,
+            `     MCP Protocols                 : ${(discovery.protocolVersions || SUPPORTED_PROTOCOL_VERSIONS).join(', ')}`,
+            `     Exposed tools (${toolNames.length})             : ${toolNames.join(', ')}`,
             authPingOk === null
-              ? '     Jeton MCP            : non fourni (ajoutez LESCRIBEAUDIO_MCP_TOKEN pour tester l’authentification)'
+              ? '     API Token                     : not set (local offline tools ready; set LESCRIBEAUDIO_MCP_TOKEN for workspace tools)'
               : authPingOk
-                ? '     Jeton MCP            : authentification vérifiée (ping JSON-RPC 2.0 OK)'
-                : '     Jeton MCP            : ÉCHEC d’authentification (clé invalide ou expirée)',
+                ? '     API Token                     : authenticated ping OK'
+                : '     API Token                     : authentication FAILED (invalid or expired token)',
           ].join('\n') + '\n'
         );
         if (authPingOk === false) {
@@ -168,7 +170,7 @@ export async function runCli(
       return 0;
     } catch (err) {
       errorOutput.write(
-        `[lescribeaudio-mcp] Échec de vérification sur ${endpoint} : ${err?.message || err}\n`
+        `[lescribeaudio-mcp] Health check failed on ${endpoint}: ${err?.message || err}\n`
       );
       return 1;
     }
@@ -186,13 +188,9 @@ export async function runCli(
       }
       throw err;
     }
-  } else {
-    errorOutput.write(
-      `[lescribeaudio-mcp] Starting in unauthenticated introspection mode (set LESCRIBEAUDIO_MCP_TOKEN from ${TOKEN_BUILDER_URL} to call tools).\n`
-    );
   }
 
-  const bridge = createStdioBridge({
+  const server = createMcpServer({
     input,
     output,
     errorOutput,
@@ -201,7 +199,7 @@ export async function runCli(
     fetchImpl,
   });
 
-  await bridge.done;
+  await server.done;
   return 0;
 }
 

@@ -2,7 +2,7 @@
 lescribeaudio-mcp — Serveur Model Context Protocol (MCP) Officiel de Transcription Audio Francophone
 =========================================================================================================
 
-Pont officiel **Model Context Protocol (MCP)** édité par `Le Scribe Audio <https://lescribeaudio.com/>`_ permettant de connecter vos agents IA (**Claude Desktop**, **Cursor**, **Windsurf**, **VS Code Copilot**, **Claude Code**) à l'écosystème de transcription audio francophone en 2 passes `Le Scribe Audio <https://lescribeaudio.com/>`_.
+Serveur open-source officiel **Model Context Protocol (MCP)** (`Node.js >= 18`, transport ``STDIO``, ``0`` dépendance externe) édité par `Le Scribe Audio <https://lescribeaudio.com/>`_ permettant de connecter vos agents IA (**Claude Desktop**, **Cursor**, **Windsurf**, **VS Code Copilot**, **Claude Code**) à vos outils locaux de traitement de sous-titres/corpus et à l'API de transcription audio francophone en 2 passes `Le Scribe Audio <https://lescribeaudio.com/>`_.
 
 Documentation & Registres Officiels
 ===================================
@@ -11,13 +11,13 @@ Documentation & Registres Officiels
 - **Plateforme Le Scribe Audio** : `https://lescribeaudio.com <https://lescribeaudio.com/>`_
 - **Package npm** : `https://www.npmjs.com/package/lescribeaudio-mcp <https://www.npmjs.com/package/lescribeaudio-mcp>`_
 - **Package JSR** : `https://jsr.io/@lescribeaudio/mcp <https://jsr.io/@lescribeaudio/mcp>`_
-- **Dépôt GitHub** : `https://github.com/zoulouzaza76/lescribeaudio-mcp <https://github.com/zoulouzaza76/lescribeaudio-mcp>`_
+- **Dépôt GitHub** : `https://github.com/lescribeaudio/lescribeaudio-mcp <https://github.com/lescribeaudio/lescribeaudio-mcp>`_
 - **Spécification llms.txt** : `https://lescribeaudio.com/llms.txt <https://lescribeaudio.com/llms.txt>`_ (`llms-full.txt <https://lescribeaudio.com/llms-full.txt>`_)
 
 Installation Rapide (Claude Desktop / Cursor)
 =============================================
 
-Générez votre jeton personnel ``lsa_mcp_...`` sur `lescribeaudio.com/integrations-mcp <https://lescribeaudio.com/integrations-mcp>`_, puis ajoutez le serveur MCP dans votre fichier ``claude_desktop_config.json`` ou ``.cursor/mcp.json`` :
+Les 3 outils locaux hors-ligne fonctionnent immédiatement sans clé. Pour activer également les 6 outils connectés à votre espace Le Scribe Audio, générez votre jeton personnel ``lsa_mcp_...`` sur `lescribeaudio.com/integrations-mcp <https://lescribeaudio.com/integrations-mcp>`_, puis ajoutez le serveur MCP dans votre fichier ``claude_desktop_config.json`` ou ``.cursor/mcp.json`` :
 
 .. code-block:: json
 
@@ -33,15 +33,18 @@ Générez votre jeton personnel ``lsa_mcp_...`` sur `lescribeaudio.com/integrati
      }
    }
 
-Outils MCP Exposés (6 Tools Authentifiés)
-=========================================
+Outils MCP Exposés (9 Tools : 3 Locaux Hors-Ligne + 6 API Authentifiés)
+=======================================================================
 
-1. ``list_transcriptions`` : Liste vos transcriptions audio et vidéo récentes avec durée, statut, date et disponibilité de la synthèse.
-2. ``search_transcriptions`` : Recherche en plein texte un mot-clé ou une expression exacte dans l'ensemble de vos transcriptions avec extraits horodatés.
-3. ``get_transcription_text`` : Lit le texte intégral structuré d'une transcription (avec étiquettes d'intervenants et repères temporels).
-4. ``get_transcription_summary`` : Récupère la synthèse structurée d'un enregistrement (**synthèse exécutive** suivie d'un **développement chrono-thématique**).
-5. ``rename_speaker_label`` : Renomme ou code globalement une étiquette d'intervenant (diarisation, ex. ``Intervenant A`` → ``Enquêté P1``) sur toutes ses prises de parole avant export.
-6. ``get_export_urls`` : Génère les liens de téléchargement authentifiés de vos livrables (**document Word .docx standard 100 % modifiable**, PDF, SRT, VTT, TXT, corpus étoilé IRaMuTeQ).
+1. ``clean_subtitles_srt_vtt`` *(local hors-ligne)* : Nettoie localement un fichier ``.SRT`` ou ``.VTT`` (déduplication des sous-titres glissants YouTube, suppression des timecodes, typographie française insécable).
+2. ``format_iramuteq_corpus`` *(local hors-ligne)* : Convertit localement une transcription diarisée ou des sous-titres en corpus étoilé UTF-8 compatible **IRaMuTeQ / Alceste / TXM** (zéro astérisque parasite).
+3. ``estimate_transcription_workload`` *(local hors-ligne)* : Calcule le volume de mots estimé, le temps de frappe manuelle (4 à 7 h/h), le temps de relecture après IA en 2 passes (2 à 3 h/h) et le budget relecture humaine (60 € HT/h).
+4. ``list_transcriptions`` *(API)* : Liste vos transcriptions audio et vidéo récentes avec durée, statut, date et disponibilité de la synthèse.
+5. ``search_transcriptions`` *(API)* : Recherche en plein texte un mot-clé ou une expression exacte dans l'ensemble de vos transcriptions avec extraits horodatés.
+6. ``get_transcription_text`` *(API)* : Lit le texte intégral structuré d'une transcription (avec étiquettes d'intervenants et repères temporels).
+7. ``get_transcription_summary`` *(API)* : Récupère la synthèse structurée d'un enregistrement (**synthèse exécutive** suivie d'un **développement chrono-thématique**).
+8. ``rename_speaker_label`` *(API)* : Renomme ou code globalement une étiquette d'intervenant (diarisation, ex. ``Intervenant A`` → ``Enquêté P1``) sur toutes ses prises de parole avant export.
+9. ``get_export_urls`` *(API)* : Génère les liens de téléchargement authentifiés de vos livrables (**document Word .docx standard 100 % modifiable**, PDF, SRT, VTT, TXT, corpus étoilé IRaMuTeQ).
 
 Hébergement, RGPD & Productivité
 ================================

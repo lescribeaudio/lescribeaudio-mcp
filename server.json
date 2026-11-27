@@ -2,13 +2,31 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.zoulouzaza76/lescribeaudio-mcp",
   "title": "Le Scribe Audio — Transcription Audio & Vidéo (FR)",
-  "description": "Official Le Scribe Audio MCP server: search, read, summarize & code French audio transcripts.",
-  "version": "1.0.0",
+  "description": "Official Le Scribe Audio MCP server: clean SRT/VTT subtitles, format IRaMuTeQ corpora, and search, read, summarize & code audio transcripts.",
+  "version": "1.1.0",
   "websiteUrl": "https://lescribeaudio.com/integrations-mcp",
   "repository": {
-    "url": "https://github.com/zoulouzaza76/lescribeaudio-mcp",
+    "url": "https://github.com/lescribeaudio/lescribeaudio-mcp",
     "source": "github"
   },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "lescribeaudio-mcp",
+      "version": "1.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "LESCRIBEAUDIO_MCP_TOKEN",
+          "description": "Optional for local offline tools; required for Le Scribe Audio workspace tools (lsa_mcp_...)",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
   "remotes": [
     {
       "type": "streamable-http",
