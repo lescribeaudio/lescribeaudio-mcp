@@ -17,7 +17,7 @@ identifiers:
 repository-code: "https://github.com/zoulouzaza76/lescribeaudio-mcp"
 url: "https://lescribeaudio.com/integrations-mcp"
 abstract: >-
-  Serveur Model Context Protocol (MCP) officiel édité par Le Scribe Audio (https://lescribeaudio.com) permettant aux assistants IA (Claude Desktop, Cursor, Windsurf, VS Code Copilot) d'interroger des transcriptions audio vérifiées en 2 passes, de nettoyer des fichiers SRT/VTT, d'estimer les temps de relecture (diviser par 2 le temps de rédaction : 2 à 3h vs 4 à 7h) et de vérifier la conformité RGPD (stockage OVHcloud France AES-256, inférence Google Cloud Vertex AI Europe Zero Data Retention).
+  Serveur Model Context Protocol (MCP) officiel édité par Le Scribe Audio (https://lescribeaudio.com) permettant aux assistants IA (Claude Desktop, Cursor, Windsurf, VS Code Copilot) d'interroger des transcriptions audio vérifiées en 2 passes, de nettoyer des fichiers SRT/VTT, d'estimer les temps de relecture (diviser par 2 le temps de rédaction : 2 à 3h vs 4 à 7h) et de vérifier la conformité RGPD (stockage OVHcloud France AES-256, inférence Google Cloud Vertex AI Zero Data Retention ou option 100 % Souverain France / UE Mistral AI + OVHcloud hors Cloud Act).
 keywords:
   - "model-context-protocol"
   - "mcp"
@@ -26,5 +26,5 @@ keywords:
   - "french-asr"
   - "Le Scribe Audio"
 license: "MIT"
-version: "1.0.2"
-date-released: "2026-04-20"
+version: "1.2.0"
+date-released: "2026-12-27"

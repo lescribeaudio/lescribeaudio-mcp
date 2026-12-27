@@ -6,7 +6,7 @@ import {
 } from './local-tools.mjs';
 
 export const PACKAGE_NAME = 'lescribeaudio-mcp';
-export const PACKAGE_VERSION = '1.1.0';
+export const PACKAGE_VERSION = '1.2.0';
 export const DEFAULT_MCP_ENDPOINT = 'https://lescribeaudio.com/api/mcp';
 export const DOCUMENTATION_URL = 'https://lescribeaudio.com/integrations-mcp';
 export const TOKEN_BUILDER_URL = 'https://lescribeaudio.com/integrations-mcp#mcp-config-builder';

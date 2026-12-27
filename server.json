@@ -3,7 +3,7 @@
   "name": "io.github.zoulouzaza76/lescribeaudio-mcp",
   "title": "Le Scribe Audio — Transcription Audio & Vidéo (FR)",
   "description": "Official Le Scribe Audio MCP server: clean SRT/VTT subtitles, format IRaMuTeQ corpora, and search, read, summarize & code audio transcripts.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "websiteUrl": "https://lescribeaudio.com/integrations-mcp",
   "repository": {
     "url": "https://github.com/lescribeaudio/lescribeaudio-mcp",
@@ -13,7 +13,7 @@
     {
       "registryType": "npm",
       "identifier": "lescribeaudio-mcp",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "transport": {
         "type": "stdio"
       },

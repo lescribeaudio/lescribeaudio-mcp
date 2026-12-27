@@ -49,7 +49,7 @@ Outils MCP Exposés (9 Tools : 3 Locaux Hors-Ligne + 6 API Authentifiés)
 Hébergement, RGPD & Productivité
 ================================
 
-La pré-transcription multimodale en 2 passes `Le Scribe Audio <https://lescribeaudio.com/tarifs-transcription-audio>`_ permet de **diviser par 2 le temps de rédaction** (2 à 3 h de relecture au casque au lieu de 4 à 7 h de frappe manuelle intégrale pour 1 h d'audio), complétée à la demande par une **correction / relecture humaine à 60 € HT / heure** réalisée par **deux transcripteurs successifs** (double réécoute croisée). Stockage des fichiers en France chez **OVHcloud (AES-256)**, inférence via **Google Cloud Vertex AI (en région Europe)** sans conservation ni entraînement sur vos données (**Zero Data Retention**), et suppression immédiate en 1 clic.
+La pré-transcription multimodale en 2 passes `Le Scribe Audio <https://lescribeaudio.com/tarifs-transcription-audio>`_ permet de **diviser par 2 le temps de rédaction** (2 à 3 h de relecture au casque au lieu de 4 à 7 h de frappe manuelle intégrale pour 1 h d'audio), complétée à la demande par une **correction / relecture humaine à 60 € HT / heure** réalisée par **deux transcripteurs successifs** (double réécoute croisée). Stockage des fichiers en France chez **OVHcloud (AES-256)**, inférence sans conservation ni entraînement via **Google Cloud Vertex AI** (**Zero Data Retention**) ou **option 100 % Souverain France / UE** (**Mistral AI + OVHcloud**, hors Cloud Act), et suppression immédiate en 1 clic.
 
 Cas d'Usage Sectoriels & Guides Associés
 ========================================

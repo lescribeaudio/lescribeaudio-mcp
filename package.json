@@ -1,6 +1,6 @@
 {
   "name": "lescribeaudio-mcp",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Official open-source Model Context Protocol (MCP) server for Le Scribe Audio: local offline SRT/VTT subtitle cleaning, IRaMuTeQ/CAQDAS corpus formatting, proofreading workload estimation, and authenticated access to your French and multilingual audio/video transcriptions.",
   "license": "MIT",
   "type": "module",

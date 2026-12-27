@@ -27,7 +27,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 test('package.json and server.json conform to MCP Registry requirements', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
   assert.equal(pkg.name, 'lescribeaudio-mcp');
-  assert.equal(pkg.version, '1.1.0');
+  assert.equal(pkg.version, '1.2.0');
   assert.equal(pkg.license, 'MIT');
   assert.equal(pkg.homepage, 'https://lescribeaudio.com/integrations-mcp');
   assert.equal(pkg.bin['lescribeaudio-mcp'], './bin/cli.mjs');
@@ -36,7 +36,7 @@ test('package.json and server.json conform to MCP Registry requirements', () => 
 
   const serverJson = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'server.json'), 'utf8'));
   assert.equal(serverJson.name, 'io.github.zoulouzaza76/lescribeaudio-mcp');
-  assert.equal(serverJson.version, '1.1.0');
+  assert.equal(serverJson.version, '1.2.0');
   assert.equal(serverJson.websiteUrl, 'https://lescribeaudio.com/integrations-mcp');
   assert.ok(Array.isArray(serverJson.packages) && serverJson.packages.length === 1);
   assert.equal(serverJson.packages[0].transport.type, 'stdio');

@@ -33,7 +33,7 @@ function formatHelp() {
     '',
     'Documentation & GDPR:',
     `  MCP Guide:  ${DOCUMENTATION_URL}`,
-    '  Security:   https://lescribeaudio.com/securite-rgpd (OVHcloud France AES-256 · Google Cloud Vertex AI Europe Zero Data Retention)',
+    '  Security:   https://lescribeaudio.com/securite-rgpd (OVHcloud France AES-256 · Google Cloud Vertex AI ZDR / Option 100% EU Sovereign)',
     '  Phone:      +33 9 61 44 46 64 (09 61 44 46 64)',
   ].join('\n');
 }
@@ -57,7 +57,7 @@ function formatStaticInfo(asJson = false) {
     },
     security: {
       storage: 'France — OVHcloud (AES-256)',
-      inference: 'Google Cloud Vertex AI (Europe region, Zero Data Retention)',
+      inference: 'Google Cloud Vertex AI (Zero Data Retention) or optional 100% EU Sovereign (Mistral AI + OVHcloud)',
       privacyUrl: 'https://lescribeaudio.com/securite-rgpd',
     },
     documentationUrl: DOCUMENTATION_URL,
@@ -72,7 +72,7 @@ function formatStaticInfo(asJson = false) {
     `${PACKAGE_NAME} v${PACKAGE_VERSION} (io.github.zoulouzaza76/lescribeaudio-mcp)`,
     `API Endpoint             : ${info.transport.apiEndpoint}`,
     `Documentation & Tokens   : ${DOCUMENTATION_URL}`,
-    'Hosting & GDPR           : Storage in France (OVHcloud AES-256) · Inference via Google Cloud Vertex AI (Europe, Zero Data Retention)',
+    'Hosting & GDPR           : Storage in France (OVHcloud AES-256) · Inference via Google Cloud Vertex AI (ZDR) or Option 100% EU Sovereign',
     '',
     `${MCP_TOOLS_CATALOG.length} MCP tools available (${SUPPORTED_PROTOCOL_VERSIONS.join(', ')}) :`,
     ...MCP_TOOLS_CATALOG.map(
